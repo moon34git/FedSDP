@@ -1,0 +1,202 @@
+{
+  "0": [
+    "gaussian_noise",
+    2
+  ],
+  "1": [
+    "gaussian_noise",
+    2
+  ],
+  "2": [
+    "gaussian_noise",
+    3
+  ],
+  "3": [
+    "gaussian_noise",
+    4
+  ],
+  "4": [
+    "gaussian_noise",
+    4
+  ],
+  "5": [
+    "shot_noise",
+    2
+  ],
+  "6": [
+    "shot_noise",
+    2
+  ],
+  "7": [
+    "shot_noise",
+    3
+  ],
+  "8": [
+    "shot_noise",
+    4
+  ],
+  "9": [
+    "shot_noise",
+    4
+  ],
+  "10": [
+    "impulse_noise",
+    2
+  ],
+  "11": [
+    "impulse_noise",
+    2
+  ],
+  "12": [
+    "impulse_noise",
+    3
+  ],
+  "13": [
+    "impulse_noise",
+    4
+  ],
+  "14": [
+    "impulse_noise",
+    4
+  ],
+  "15": [
+    "gaussian_blur",
+    2
+  ],
+  "16": [
+    "gaussian_blur",
+    2
+  ],
+  "17": [
+    "gaussian_blur",
+    3
+  ],
+  "18": [
+    "gaussian_blur",
+    4
+  ],
+  "19": [
+    "gaussian_blur",
+    4
+  ],
+  "20": [
+    "defocus_blur",
+    2
+  ],
+  "21": [
+    "defocus_blur",
+    2
+  ],
+  "22": [
+    "defocus_blur",
+    3
+  ],
+  "23": [
+    "defocus_blur",
+    4
+  ],
+  "24": [
+    "defocus_blur",
+    4
+  ],
+  "25": [
+    "brightness",
+    2
+  ],
+  "26": [
+    "brightness",
+    2
+  ],
+  "27": [
+    "brightness",
+    3
+  ],
+  "28": [
+    "brightness",
+    4
+  ],
+  "29": [
+    "brightness",
+    4
+  ],
+  "30": [
+    "contrast",
+    2
+  ],
+  "31": [
+    "contrast",
+    2
+  ],
+  "32": [
+    "contrast",
+    3
+  ],
+  "33": [
+    "contrast",
+    4
+  ],
+  "34": [
+    "contrast",
+    4
+  ],
+  "35": [
+    "pixelate",
+    2
+  ],
+  "36": [
+    "pixelate",
+    2
+  ],
+  "37": [
+    "pixelate",
+    3
+  ],
+  "38": [
+    "pixelate",
+    4
+  ],
+  "39": [
+    "pixelate",
+    4
+  ],
+  "40": [
+    "saturate",
+    2
+  ],
+  "41": [
+    "saturate",
+    2
+  ],
+  "42": [
+    "saturate",
+    3
+  ],
+  "43": [
+    "saturate",
+    4
+  ],
+  "44": [
+    "saturate",
+    4
+  ],
+  "45": [
+    "original",
+    0
+  ],
+  "46": [
+    "original",
+    0
+  ],
+  "47": [
+    "original",
+    0
+  ],
+  "48": [
+    "original",
+    0
+  ],
+  "49": [
+    "original",
+    0
+  ]
+}

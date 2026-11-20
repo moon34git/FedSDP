@@ -1,0 +1,93 @@
+"""Build the validation splits used for selecting lambda (Section 6.1.4).
+
+Run from the same directory as generate_main.py, after the dataset has been generated:
+
+    python generate_validation.py -d cifar10 -dir cifar10/dir01 -nclasses 10
+
+Output: <dir>_val/train/{id}.npz and <dir>_val/test/{id}.npz (pass it as --data_dir during the lambda search).
+"""
+
+import argparse
+import json
+import os
+
+import numpy as np
+
+from generators.generators import load_raw_datasets, subsample_dataset
+
+
+def generate_validation(dataset, dir_path, val_dir, num_classes, seed=0):
+    """
+    Build {val_dir}/train/{id}.npz and {val_dir}/test/{id}.npz from an already generated dataset.
+
+    The client partition is not regenerated. Each client's validation set has the same per-class
+    counts as its test set and is drawn from samples that subsample_dataset did not select
+    (from both the original training and test splits); when fewer such samples remain, all of
+    them are used. For a class with no unused samples left (e.g., every class of CIFAR-100), the
+    validation samples of that class are held out from the client's training data instead, and
+    the reduced training set is saved for the lambda search.
+    CIFAR-10-SC: build the split for CIFAR-10 and load it with the same corruption mapping.
+    """
+    rng = np.random.default_rng(seed)
+    clients = sorted(int(f[:-4]) for f in os.listdir(dir_path + "/test/") if f.endswith('.npz'))
+
+    def load(split, cid):
+        with open(dir_path + f"/{split}/{cid}.npz", 'rb') as f:
+            return np.load(f, allow_pickle=True)['data'].tolist()
+
+    def save(split, cid, x, y):
+        os.makedirs(val_dir + f"/{split}/", exist_ok=True)
+        with open(val_dir + f"/{split}/{cid}.npz", 'wb') as f:
+            np.savez_compressed(f, data={'x': x, 'y': y})
+
+    with open(os.path.join(dir_path, "config.json")) as f:
+        requested = json.load(f)['pool_per_class']
+    trainset, testset = load_raw_datasets(dataset, dir_path)
+
+    # Unused samples per class: complement of the indices that subsample_dataset selected.
+    pool = {c: [] for c in range(num_classes)}
+    for ds, k in ((trainset, requested['train']), (testset, requested['test'])):
+        used = set(subsample_dataset(ds, k, num_classes).indices)
+        for i in range(len(ds)):
+            if i not in used:
+                pool[int(ds[i][1])].append((ds, i))
+    for c in pool:
+        pool[c] = [pool[c][k] for k in rng.permutation(len(pool[c]))]
+
+    for cid in clients:
+        tr, te = load('train', cid), load('test', cid)
+        keep = np.ones(len(tr['y']), dtype=bool)
+        xs, ys, n_unused, n_held = [], [], 0, 0
+        for c in np.unique(te['y']):
+            need = int(np.sum(te['y'] == c))
+            take, pool[int(c)] = pool[int(c)][:need], pool[int(c)][need:]
+            if take:
+                xs.extend(ds[i][0].numpy() for ds, i in take)
+                n_unused += len(take)
+            else:
+                # No unused sample of this class left: hold out from the client's training data.
+                idx = rng.permutation(np.where(tr['y'] == c)[0])[:min(need, int(np.sum(tr['y'] == c)) - 1)]
+                keep[idx] = False
+                xs.extend(tr['x'][idx])
+                n_held += len(idx)
+                take = idx
+            ys.extend([int(c)] * len(take))
+        x = np.stack(xs).astype(np.float32) if xs else np.zeros((0,) + te['x'].shape[1:], dtype=np.float32)
+        save('train', cid, tr['x'][keep], tr['y'][keep])
+        save('test', cid, x, np.array(ys, dtype=np.int64))
+        print(f"Client {cid}\t test {len(te['y'])}\t validation {len(ys)} "
+              f"(unused {n_unused}, held out from train {n_held})\t train {int(keep.sum())}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-d', "--dataset", type=str, required=True,
+                        choices=['mnist', 'fmnist', 'cifar10', 'cifar100', 'cinic10', 'cinic10-imagenet', 'tinyimagenet', 'stl10'])
+    parser.add_argument('-dir', '--dir_path', type=str, required=True, help="Generated dataset (with train/ and test/)")
+    parser.add_argument('-nclasses', "--num_classes", type=int, required=True)
+    parser.add_argument('-vdir', "--val_dir", type=str, default=None, help="Output directory (default: <dir_path>_val)")
+    parser.add_argument('-seed', "--seed", type=int, default=0)
+    args = parser.parse_args()
+    if args.val_dir is None:
+        args.val_dir = args.dir_path.rstrip('/') + '_val'
+    generate_validation(args.dataset, args.dir_path, args.val_dir, args.num_classes, args.seed)

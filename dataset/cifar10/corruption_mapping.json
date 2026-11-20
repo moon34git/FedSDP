@@ -1,0 +1,22 @@
+{
+    "0": ["gaussian_noise", 2],
+    "1": ["gaussian_blur", 2],
+    "2": ["contrast", 2],
+    "3": ["original", 0],
+    "4": ["shot_noise", 2],
+    "5": ["defocus_blur", 2],
+    "6": ["brightness", 2],
+    "7": ["impulse_noise", 2],
+    "8": ["pixelate", 2],
+    "9": ["saturate", 2],
+    "10": ["gaussian_noise", 4],
+    "11": ["gaussian_blur", 4],
+    "12": ["contrast", 4],
+    "13": ["original", 0],
+    "14": ["shot_noise", 4],
+    "15": ["defocus_blur", 4],
+    "16": ["brightness", 4],
+    "17": ["impulse_noise", 4],
+    "18": ["pixelate", 4],
+    "19": ["saturate", 4] 
+  }
